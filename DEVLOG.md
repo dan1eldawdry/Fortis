@@ -29,6 +29,14 @@
 - The tests overwrite my selected model with a fake test file, so the first chat after setup fails.
 - Stage 1 done.
 
+## 07 Dec
+- Started Stage 2. Ran Labs 1 and 2 and timed each answer. Notes in docs/lab-results.md.
+- Lab 1 failed. Most framework facts were wrong, even though the right ones are in Fortis's own files.
+- Answers get stuck in loops and cut off.
+- Model window "Chat & analysis" section is always empty.
+- Lab 2 was better. Found the expected issues and the right files.
+- Severity changes between answers and some issues were missed.
+
 ## To do
 - Stage 2: wrong ISO numbers, "you uploaded" problem, severity counts, badge bug, Fortis contacting huggingface.co every start.
 - Stage 3: Torch still on CPU, reports folder button, tests overwriting my model, put the CUDA fix into setup.ps1.
