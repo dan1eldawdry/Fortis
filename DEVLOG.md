@@ -37,6 +37,15 @@
 - Lab 2 was better. Found the expected issues and the right files.
 - Severity changes between answers and some issues were missed.
 
+## 12 Dec
+- Ran Labs 3 to 5. Notes in docs/lab-results.md.
+- DOCX, PPTX and PDF reports all had different findings.
+- Open reports folder fails because reports save in the Store Python folder.
+- Code mode looked at the policy instead of the code.
+- Some answers said the policy was missing things it actually has.
+- Lab 5 crashed because the chat got too long. Cleared the chat and it worked.
+- Tables and diagrams work. Diagrams sometimes add things that aren't in the files.
+ 
 ## To do
 - Stage 2: wrong ISO numbers, "you uploaded" problem, severity counts, badge bug, Fortis contacting huggingface.co every start.
 - Stage 3: Torch still on CPU, reports folder button, tests overwriting my model, put the CUDA fix into setup.ps1.
