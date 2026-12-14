@@ -46,6 +46,12 @@
 - Lab 5 crashed because the chat got too long. Cleared the chat and it worked.
 - Tables and diagrams work. Diagrams sometimes add things that aren't in the files.
  
+## 14 Dec
+- Made a 20 question test with known answers. gpt-oss wrote the questions from Fortis's own framework files. I checked them.
+- Asked Fortis all 20. 11 correct, 8 partial, 1 wrong.
+- Gets the ID right nearly every time but often makes up the name.
+- Found Fortis's CIS data file is labelled as CIS Benchmarks when it's really CIS Controls.
+ 
 ## To do
 - Stage 2: wrong ISO numbers, "you uploaded" problem, severity counts, badge bug, Fortis contacting huggingface.co every start.
 - Stage 3: Torch still on CPU, reports folder button, tests overwriting my model, put the CUDA fix into setup.ps1.

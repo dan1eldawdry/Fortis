@@ -64,3 +64,14 @@ Qwen3.5 4B on GPU. Ollama stopped. Timed with my phone.
 - Sequence diagram (Lab 4 chat) took 14.08s. Pass. Matched the policy's response times.
 - Sent the 72 hour notice to the Board. The policy says customers.
 - This was the most accurate answer so far. Most framework IDs were right.
+
+## Question set (20 questions, docs/question-set.csv)
+- Asked 20 questions with known answers from Fortis's own framework files. Cleared chat after each one.
+- 11 correct, 8 partial, 1 wrong.
+- Right ID 19 out of 20. Fully right (ID and name) 11 out of 20.
+- Average time 8.06s. Fastest 4.55s, slowest 16.82s.
+- NIST 800-53, CWE and MITRE were all correct.
+- CIS and NIST CSF were all partial. Right IDs but made up names.
+- OWASP was worst. One wrong answer. It didn't find the right control in its own data.
+- The main answer is usually right, but the extra controls it mentions are often wrong.
+- Calls CIS Controls "CIS Benchmarks" because Fortis's own data file is named wrong.
