@@ -312,6 +312,106 @@ def _complete(llm, messages, temperature, max_tokens, stream=False):
     )
 
 
+def _fit_messages(llm, messages: List[Dict[str, str]], max_tokens: int) -> tuple:
+    """
+    Trim the conversation so that *prompt* + *max_tokens* <= usable context
+    window (model's n_ctx() minus 64 tokens reserved for the chat template).
+
+    Returns
+    -------
+    tuple
+        (trimmed_messages, adjusted_max_tokens)
+    """
+    # --------------------------------------------------------------
+    # Token counting helpers ----------------------------------------
+    def get_tokenizer():
+        if hasattr(llm, "tokenize") and callable(getattr(llm, "tokenize")):
+            # llama‑cpp tokenizer accepts bytes
+            return lambda txt: llm.tokenize(txt.encode("utf-8"))
+        # fake‑model fallback: 1 token per 4 chars
+        return lambda txt: list(txt[i:i+4] for i in range(0, len(txt), 4))
+
+    tokenizer = get_tokenizer()
+
+    def token_count(msg):
+        return len(tokenizer(msg.get("role", ""))) + len(tokenizer(msg.get("content", "")))
+
+    # --------------------------------------------------------------
+    # Context size -----------------------------------------------
+    ctx_fn = getattr(llm, "n_ctx", None)
+    if ctx_fn is None:
+        ctx_size = settings.n_ctx
+    elif callable(ctx_fn):
+        ctx_size = ctx_fn()
+    else:
+        ctx_size = settings.n_ctx
+
+    usable = ctx_size - 64                      # 64 tokens for chat template
+    if usable <= 0:
+        raise ValueError(f"Context window ({ctx_size}) too small for chat template")
+
+    # --------------------------------------------------------------
+    # Keep first (system) and last (user) messages
+    if not messages:
+        return messages, max_tokens
+
+    first_msg = messages[0]
+    last_msg = messages[-1]
+    middle_msgs = messages[1:-1] if len(messages) > 2 else []
+    # With only one message, it is both first and last, so don't send it twice
+    head = [first_msg] if len(messages) > 1 else []
+
+    # Quick check: if last user message alone exceeds usable tokens
+    if token_count(last_msg) > usable:
+        raise ValueError(
+            f"Last user message contains {token_count(last_msg)} tokens, "
+            f"which exceeds the usable context window of {usable} tokens."
+        )
+
+    # --------------------------------------------------------------
+    # Drop oldest middle messages until the prompt fits.
+    # Compute initial prompt token count (system + middle + user)
+    trimmed = head + middle_msgs + [last_msg]
+    prompt_tokens = sum(token_count(m) for m in trimmed)
+
+    # Space that the prompt must fit into
+    available_space = usable - max_tokens
+    if available_space < 0:
+        # nothing fits – we will try to lower max_tokens later
+        available_space = 0
+
+    # Remove messages from the *oldest* end of the middle list
+    # until prompt_tokens <= available_space
+    # We drop all messages at once once one no longer fits.
+    dropped = 0
+    while prompt_tokens > available_space and middle_msgs:
+        # drop the oldest (first in the list)
+        dropped += 1
+        middle_msgs.pop(0)
+        trimmed = head + middle_msgs + [last_msg]
+        prompt_tokens = sum(token_count(m) for m in trimmed)
+
+    if dropped:
+        logger.warning("Dropped %d message(s) to fit into the context window.", dropped)
+
+    # --------------------------------------------------------------
+    # If prompt still too big after dropping everything, lower max_tokens
+    if prompt_tokens > available_space:
+        # New max_tokens must be at least 256
+        new_max = min(max_tokens, usable - prompt_tokens)
+        if new_max < 256:
+            # Cannot lower enough – raise error
+            raise ValueError(
+                f"Prompt ({prompt_tokens} tokens) + minimum max_tokens (256) "
+                f"exceeds usable context window ({usable} tokens)."
+            )
+        max_tokens = new_max
+
+    return trimmed, max_tokens
+
+
+# --------------------------------------------------------------------------
+# Adjusted chat()
 async def chat(
     messages: List[Dict[str, str]],
     temperature: float = 0.2,
@@ -321,13 +421,14 @@ async def chat(
     ensure_loaded()
     llm = _STATE["model"]
     loop = asyncio.get_running_loop()
-    # Resolve the default outside the executor closure: assigning to
-    # max_tokens inside run() would make it a closure-local name and the
-    # first read would raise UnboundLocalError.
-    limit = max_tokens if max_tokens is not None else (3072 if json_mode else 2048)
+
+    default_limit = 3072 if json_mode else 2048
+    limit = max_tokens if max_tokens is not None else default_limit
+
+    trimmed, limit = _fit_messages(llm, messages, limit)
 
     def run() -> str:
-        out = _complete(llm, messages, temperature, limit)
+        out = _complete(llm, trimmed, temperature, limit)
         content = out["choices"][0]["message"].get("content", "") or ""
         content = _clean(content)
         if json_mode:
@@ -337,6 +438,8 @@ async def chat(
     return await loop.run_in_executor(None, run)
 
 
+# --------------------------------------------------------------------------
+# Adjusted chat_stream()
 async def chat_stream(
     messages: List[Dict[str, str]], temperature: float = 0.2
 ):
@@ -345,9 +448,12 @@ async def chat_stream(
     loop = asyncio.get_running_loop()
     queue: asyncio.Queue = asyncio.Queue()
 
+    # Trim messages and keep the new limit (2048 is the default max_tokens for streaming)
+    trimmed, limit = _fit_messages(llm, messages, 2048)
+
     def run():
         try:
-            stream = _complete(llm, messages, temperature, 2048, stream=True)
+            stream = _complete(llm, trimmed, temperature, limit, stream=True)
             in_reasoning = False
             for part in stream:
                 delta = part["choices"][0].get("delta", {})
@@ -358,7 +464,7 @@ async def chat_stream(
                 if piece:
                     loop.call_soon_threadsafe(queue.put_nowait, ("t", piece))
                 elif reasoning and not in_reasoning:
-                    in_reasoning = True  # suppress reasoning from the UI stream
+                    in_reasoning = True
             loop.call_soon_threadsafe(queue.put_nowait, ("done", ""))
         except Exception as e:
             loop.call_soon_threadsafe(queue.put_nowait, ("error", str(e)))
@@ -372,6 +478,8 @@ async def chat_stream(
             raise RuntimeError(payload)
         else:
             break
+
+
 
 
 def _is_cuda_oom_error(e: Exception) -> bool:

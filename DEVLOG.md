@@ -52,6 +52,13 @@
 - Gets the ID right nearly every time but often makes up the name.
 - Found Fortis's CIS data file is labelled as CIS Benchmarks when it's really CIS Controls.
  
+## 16 Dec
+- Started Stage 3. First fix: long chats crashing because they go over the model's token limit.
+- gpt-oss wrote a function that drops the oldest messages so everything fits. Took 3 tries to get working code.
+- Its tests took 3 tries too. Changed one number in a test myself.
+- All 243 tests pass.
+- Ran the same steps that crashed in Lab 5. Now it works and the terminal says it dropped 2 old messages.
+ 
 ## To do
 - Stage 2: wrong ISO numbers, "you uploaded" problem, severity counts, badge bug, Fortis contacting huggingface.co every start.
 - Stage 3: Torch still on CPU, reports folder button, tests overwriting my model, put the CUDA fix into setup.ps1.
