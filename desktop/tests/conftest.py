@@ -35,5 +35,10 @@ os.environ["HIERARCHICAL_THRESHOLD_TOKENS"] = "200"
 os.environ["MAP_BATCH_TOKENS"] = "80"
 os.environ["RAG_LEVEL"] = "standard"
 os.environ["RERANK_BACKEND"] = "none"
+os.environ["FORTIS_MODELS_DIR"] = os.path.join(_tmp, "models")
+dummy_dir = os.path.join(_tmp, "models")
+os.makedirs(dummy_dir, exist_ok=True)
+dummy_path = os.path.join(dummy_dir, "dummy.gguf")
+open(dummy_path, "wb").close()
 
 import pytest  # noqa: E402

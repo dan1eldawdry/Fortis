@@ -59,6 +59,18 @@
 - All 243 tests pass.
 - Ran the same steps that crashed in Lab 5. Now it works and the terminal says it dropped 2 old messages.
  
+## 17 Dec
+- Second fix: a script that asks Fortis all 20 questions and marks the answers. gpt-oss wrote it. Took 3 tries.
+- First run got 20 errors. The tests had swapped my model for a fake one again.
+- Picked the 4B model again and reran. ID right 19 out of 20, full name right 9 out of 20.
+- One answer changed between runs, so I need to run it more than once.
+- Third fix: stop the tests overwriting my model.
+- gpt-oss gave a one line fix that points the tests at a temp models folder.
+- That broke 10 report tests. The temp folder was empty, so Fortis thought there was no model and refused to make reports.
+- Same 10 tests that failed on my first setup run. That's the real reason they failed back then.
+- gpt-oss fixed it by putting an empty fake model file in the temp folder. Its first try forgot an import.
+- All 243 tests pass and my real model setting stays the same.
+ 
 ## To do
 - Stage 2: wrong ISO numbers, "you uploaded" problem, severity counts, badge bug, Fortis contacting huggingface.co every start.
-- Stage 3: Torch still on CPU, reports folder button, tests overwriting my model, put the CUDA fix into setup.ps1.
+- Stage 3: Torch still on CPU, reports folder button, run the marking script 3 times, put the CUDA fix into setup.ps1.

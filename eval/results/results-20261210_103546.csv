@@ -1,0 +1,21 @@
+id,framework,expected_id,first_id_found,id_score,name_found,unknown_ids,time_s,reply
+Q1,OWASP Top 10:2025,A02:2025,,error,False,,17.66,ERROR: POST failed: 500 Internal Server Error
+Q2,OWASP Top 10:2025,A08:2025,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q3,OWASP Top 10:2025,A07:2025,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q4,CIS Controls v8.1,CIS-1,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q5,CIS Controls v8.1,CIS-16,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q6,CIS Controls v8.1,CIS-15,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q7,NIST CSF 2.0,GV.OC,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q8,NIST CSF 2.0,ID.AM,,error,False,,0.19,ERROR: POST failed: 500 Internal Server Error
+Q9,NIST CSF 2.0,PR.PS,,error,False,,0.17,ERROR: POST failed: 500 Internal Server Error
+Q10,ISO/IEC 27001:2022 Annex A,A.5.1,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q11,ISO/IEC 27001:2022 Annex A,A.7.1,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q12,ISO/IEC 27001:2022 Annex A,A.8.15,,error,False,,0.17,ERROR: POST failed: 500 Internal Server Error
+Q13,NIST SP 800-53 Rev.5,AC-2,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q14,NIST SP 800-53 Rev.5,AC-3,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q15,NIST SP 800-53 Rev.5,AU-9,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q16,CWE Top 25 (2023),CWE-79,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q17,CWE Top 25 (2023),CWE-787,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q18,CWE Top 25 (2023),CWE-78,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
+Q19,MITRE ATT&CK v15.1,TA0043,,error,False,,0.15,ERROR: POST failed: 500 Internal Server Error
+Q20,MITRE ATT&CK v15.1,T1190,,error,False,,0.16,ERROR: POST failed: 500 Internal Server Error
