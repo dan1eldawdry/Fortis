@@ -120,6 +120,7 @@ REGEXES = {
     "NIST SP 800-53 Rev.5": re.compile(r"\b[A-Z]{2}-\d{1,2}\b"),
     "CWE Top 25 (2023)": re.compile(r"CWE-\d+"),
     "MITRE ATT&CK v15.1": re.compile(r"\bTA\d{4}\b|\bT\d{4}(?:\.\d{3})?\b"),
+    "CISA KEV": re.compile(r"CVE-\d{4}-\d{4,6}"),
 }
 
 # --------------------------------------------------------------------------- #
@@ -131,6 +132,7 @@ def normalise_id(raw, framework):
         # raw is the captured number
         return f"CIS-{raw}"
     return raw
+
 
 # --------------------------------------------------------------------------- #
 # Clean string for comparison

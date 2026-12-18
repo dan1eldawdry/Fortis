@@ -70,7 +70,24 @@
 - Same 10 tests that failed on my first setup run. That's the real reason they failed back then.
 - gpt-oss fixed it by putting an empty fake model file in the temp folder. Its first try forgot an import.
 - All 243 tests pass and my real model setting stays the same.
+- Third fix: stop the tests overwriting my model.
+- gpt-oss gave a one line fix that points the tests at a temp models folder.
+- That broke 10 report tests. The temp folder was empty, so Fortis thought there was no model and refused to make reports.
+- Same 10 tests that failed on my first setup run. That's the real reason they failed back then.
+- gpt-oss fixed it by putting an empty fake model file in the temp folder. Its first try forgot an import.
+- All 243 tests pass and my real model setting stays the same.
+- Ran the marking script 3 times. ID right 19/20, name right 10/20.
+- Script missed Q6 once. Fortis was right.
+ 
+## [date]
+- Added the CISA KEV list. About 1,800 vulnerabilities being used by attackers.
+- gpt-oss wrote 10 KEV questions. Had to fix the hyphens.
+- Before KEV: 0/10. Made up old CVEs.
+- gpt-oss wrote a script to turn KEV into a Fortis file. Would have crashed on Windows. Took 3 goes to fix.
+- A Fortis test broke because of the new framework. Added KEV to it.
+- After KEV: 10/10 every run.
+- Q16 got worse. KEV gets in the way. Leaving it.
  
 ## To do
 - Stage 2: wrong ISO numbers, "you uploaded" problem, severity counts, badge bug, Fortis contacting huggingface.co every start.
-- Stage 3: Torch still on CPU, reports folder button, run the marking script 3 times, put the CUDA fix into setup.ps1.
+- Stage 3: Torch still on CPU, reports folder button, put the CUDA fix into setup.ps1.
