@@ -3,6 +3,17 @@ from typing import List, Dict
 from .config import settings
 from . import vectorstore
 
+# ----------------------------------------------------------------------
+# Load the CISA KEV framework once (module import time)
+# ----------------------------------------------------------------------
+import json
+import os
+from pathlib import Path
+
+_KEV_PATH = Path(__file__).resolve().parent.parent / "core" / "frameworks" / "cisa_kev.json"
+with _KEV_PATH.open(encoding="utf-8") as f:
+    _KEV_MAP = {e["id"]: e["text"] for e in json.load(f)}
+
 SYSTEM_PERSONA = """You are Fortis, a senior cybersecurity consultant AI. You help clients \
 with security work: reviewing documents, configurations, code, and logs; explaining \
 frameworks, standards, and controls; assessing risk; and advising on remediation. You are \
@@ -48,6 +59,18 @@ ROLE_PRESETS: Dict[str, str] = {
 
 
 def build_context_block(engagement_id: str, query: str) -> str:
+    """
+    Build a context string that includes:
+
+    1. Uploaded document excerpts (if any)
+    2. Relevant framework controls (if any)
+    3. A lookup section for any CVE IDs that appear in the query or the
+       uploaded excerpts.  Each CVE is resolved against the pre-loaded
+       `_KEV_MAP`.  If found, the KEV text is added; otherwise a
+       "<CVE> is NOT on the CISA KEV list" line is added.
+    """
+
+    # ---- 1. Document / framework hits ----
     if settings.rag_level == "basic":
         user_hits = vectorstore.query_user_documents(engagement_id, query, settings.top_k_user_doc)
         framework_hits = vectorstore.query_frameworks(query, settings.top_k_framework)
@@ -63,7 +86,8 @@ def build_context_block(engagement_id: str, query: str) -> str:
         user_hits = rerank(query, user_hits, settings.top_k_user_doc)
         framework_hits = rerank(query, framework_hits, settings.top_k_framework)
 
-    parts = []
+    parts: list[str] = []
+
     if user_hits:
         parts.append("=== Retrieved excerpts from uploaded documents ===")
         for h in user_hits:
@@ -82,6 +106,23 @@ def build_context_block(engagement_id: str, query: str) -> str:
             version = meta.get("version")
             suffix = f" ({version})" if version else ""
             parts.append(f"[{tag}{suffix}] {h['text']}")
+
+    # ---- 2. CVE lookup ----
+    import re
+
+    # Find CVEs in the query and all user excerpt texts
+    cve_pattern = re.compile(r"CVE-\d{4}-\d{4,}")
+    # Combine all texts that might contain CVEs
+    texts_to_search = [query] + [h["text"] for h in user_hits]
+    found_cves = {m.group(0) for txt in texts_to_search for m in cve_pattern.finditer(txt)}
+
+    if found_cves:
+        parts.append("\n=== CISA KEV lookup ===")
+        for cve in sorted(found_cves):
+            if cve in _KEV_MAP:
+                parts.append(_KEV_MAP[cve])
+            else:
+                parts.append(f"{cve} is NOT on the CISA KEV list")
 
     return "\n\n".join(parts)
 

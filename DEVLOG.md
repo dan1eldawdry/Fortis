@@ -79,7 +79,7 @@
 - Ran the marking script 3 times. ID right 19/20, name right 10/20.
 - Script missed Q6 once. Fortis was right.
  
-## [date]
+## 18 Dec
 - Added the CISA KEV list. About 1,800 vulnerabilities being used by attackers.
 - gpt-oss wrote 10 KEV questions. Had to fix the hyphens.
 - Before KEV: 0/10. Made up old CVEs.
@@ -87,6 +87,13 @@
 - A Fortis test broke because of the new framework. Added KEV to it.
 - After KEV: 10/10 every run.
 - Q16 got worse. KEV gets in the way. Leaving it.
+ 
+## 20 Dec
+- Added CVE lookup. If a CVE is in the question, Fortis checks it against KEV directly.
+- Before: 2/5. Said 3 real KEV ones weren't on the list.
+- After: 5/5. Right ransomware and due dates too.
+- gpt-oss got the code right first time.
+- Tests still pass.
  
 ## To do
 - Stage 2: wrong ISO numbers, "you uploaded" problem, severity counts, badge bug, Fortis contacting huggingface.co every start.
