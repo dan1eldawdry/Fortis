@@ -94,6 +94,11 @@
 - After: 5/5. Right ransomware and due dates too.
 - gpt-oss got the code right first time.
 - Tests still pass.
+
+## 22 Dec
+- Added an ID checker. After Fortis answers, it checks every framework ID against Fortis's own data and adds a note at the bottom.
+- gpt-oss wrote it. Works, bit messy in one place but fine.
+- Eval run: 6 answers had dodgy IDs, all 6 got a warning.
  
 ## To do
 - Stage 2: wrong ISO numbers, "you uploaded" problem, severity counts, badge bug, Fortis contacting huggingface.co every start.

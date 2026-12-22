@@ -47,3 +47,11 @@ Q1-Q20: 18 right.
 - Q16 got worse. Right 1 out of 3, was always right before. Keeps bringing up KEV stuff. Side effect of adding KEV.
 - Q20 starts with TA0001 sometimes. T1190 is still in there. Not KEV.
 - KEV names never match exactly, Fortis shortens them. Just go by the ID.
+
+## After ID checker (11 Dec)
+ 
+Ran once. Scores same.
+ 
+- 6 answers had dodgy IDs. All 6 got a warning. None did before.
+- Ignored DS-5, that was just my script.
+- Some flagged ones are real, just not in Fortis's data. That's why it says double-check.
